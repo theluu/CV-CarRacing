@@ -1,0 +1,80 @@
+:root {
+  --accent: #ff8a3d;
+  --ink: #fff6ea;
+  --panel: rgba(22, 16, 34, 0.82);
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140e22; color: var(--ink); }
+#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.hidden { display: none !important; }
+
+/* HUD */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+.glass { background: rgba(20, 14, 32, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.hud-top { position: absolute; top: 16px; left: 16px; padding: 12px 18px 12px; min-width: 360px; }
+.stats { display: flex; gap: 26px; }
+.progress { margin-top: 10px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff8a3d, #ffd166); }
+body.cabin .speedo, body.cabin #wheelWrap { display: none; }
+.stat { display: flex; flex-direction: column; }
+.label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+.value { font-size: 28px; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.speedo { position: absolute; left: 22px; bottom: 22px; display: flex; flex-direction: column; gap: 6px; }
+#speed { font-size: 64px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.unit { font-size: 14px; margin-left: 6px; opacity: .8; }
+.nitro { width: 200px; height: 10px; border-radius: 5px; background: rgba(0,0,0,.4); overflow: hidden; }
+#nitroFill { height: 100%; width: 100%; background: linear-gradient(90deg, #4cc9f0, #b5f2ff); transition: width .1s linear; }
+
+#wheelWrap { position: absolute; left: 260px; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#wheel { width: 120px; height: 120px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.pedals { display: flex; gap: 8px; }
+.pedals span { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.45); opacity: .45; }
+.pedals span.on { opacity: 1; }
+#pGas.on { background: #2a9d4b; }
+#pBrake.on { background: #d63a3a; }
+#pNitro.on { background: #1f8fc4; }
+
+#message { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 30px; font-weight: 800; font-style: italic; text-shadow: 0 3px 0 rgba(0,0,0,.45); white-space: pre-line; }
+#message.big { font-size: 130px; color: #ffd166; }
+#message.pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+#message .bar { width: 260px; height: 8px; margin: 14px auto 0; border-radius: 4px; background: rgba(0,0,0,.4); overflow: hidden; }
+#message .bar i { display: block; height: 100%; background: var(--accent); }
+#message small { display: block; font-size: 17px; font-weight: 600; font-style: normal; margin-top: 10px; opacity: .9; }
+
+/* Camera preview */
+#cam { position: fixed; right: 16px; top: 16px; width: 250px; overflow: hidden; }
+.camHead { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 11px; font-weight: 800; letter-spacing: .2em; opacity: .85; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.camBox { position: relative; aspect-ratio: 4 / 3; }
+#video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); object-fit: cover; }
+.camInfo { display: flex; justify-content: space-between; padding: 6px 10px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#angle { color: var(--accent); }
+.perf { padding: 0 10px 8px; font-size: 10px; opacity: .6; font-variant-numeric: tabular-nums; }
+
+/* Menu */
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, rgba(20,14,34,.35), rgba(20,14,34,.8)); }
+.panel { width: min(580px, 92vw); padding: 32px 38px; border-radius: 16px; background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+h1 { margin: 0; font-size: 54px; font-weight: 900; font-style: italic; letter-spacing: .02em; }
+h1 span { color: var(--accent); margin-left: 8px; }
+.sub { margin: 4px 0 20px; opacity: .8; }
+.howto { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; }
+.howto li { padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,.06); }
+.howto b { color: var(--accent); }
+.opts { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.opt { display: flex; flex-direction: column; gap: 6px; }
+.opt > span { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .7; }
+.seg { display: inline-flex; padding: 3px; border-radius: 8px; background: rgba(255,255,255,.07); }
+.seg button { font-size: 14px; padding: 7px 14px; background: transparent; color: var(--ink); border-radius: 6px; }
+.seg button.sel { background: var(--accent); color: #1d1320; }
+.hint { font-size: 13px; opacity: .75; margin: 6px 0 18px; }
+.hint b { color: var(--accent); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font: inherit; font-weight: 800; font-size: 16px; padding: 12px 22px; border: 0; border-radius: 8px; cursor: pointer; background: var(--accent); color: #1d1320; }
+button:hover { filter: brightness(1.08); }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+button:disabled { opacity: .5; cursor: wait; }
+.status { min-height: 1.3em; margin: 14px 0 0; color: #ffd29d; }
+.small { font-size: 13px; opacity: .65; margin: 8px 0 0; }

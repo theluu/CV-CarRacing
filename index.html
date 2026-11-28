@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand Racer — lái xe bằng hai tay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-top glass">
+    <div class="stats">
+      <div class="stat"><span class="label">Vòng</span><span id="lap" class="value">1/3</span></div>
+      <div class="stat"><span class="label">Thời gian</span><span id="time" class="value">0:00.00</span></div>
+      <div class="stat"><span class="label">Nhanh nhất</span><span id="best" class="value">--</span></div>
+    </div>
+    <div class="progress"><i id="prog"></i></div>
+  </div>
+
+  <div class="speedo">
+    <div><span id="speed">0</span><span class="unit">km/h</span></div>
+    <div class="nitro"><div id="nitroFill"></div></div>
+    <span class="label">Nitro</span>
+  </div>
+
+  <div id="wheelWrap">
+    <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="80" fill="none" stroke="#1d1a24" stroke-width="22"/>
+      <circle r="80" fill="none" stroke="#3a3446" stroke-width="14"/>
+      <rect x="-9" y="-92" width="18" height="24" rx="4" fill="#ff8a3d"/>
+      <path d="M-74 8 L-22 14 L-12 40 L12 40 L22 14 L74 8" fill="none" stroke="#2b2733" stroke-width="16" stroke-linejoin="round"/>
+      <circle r="24" fill="#2b2733"/>
+      <circle r="10" fill="#ff8a3d"/>
+    </svg>
+    <div class="pedals">
+      <span id="pBrake">Phanh</span><span id="pGas">Ga</span><span id="pNitro">Nitro</span>
+    </div>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+<div id="cam" class="hidden glass">
+  <div class="camHead"><span class="dot"></span>CAMERA</div>
+  <div class="camBox">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div class="camInfo">
+    <span id="gL">—</span>
+    <span id="angle">0°</span>
+    <span id="gR">—</span>
+  </div>
+  <div id="perf" class="perf"></div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="panel">
+    <h1>HAND<span>RACER</span></h1>
+    <p class="sub">Lái xe bằng hai bàn tay qua webcam, dùng MediaPipe Gesture Recognizer</p>
+    <ul class="howto">
+      <li><b>✊ ✊ Nắm hai tay</b> như đang cầm vô lăng để tăng ga</li>
+      <li><b>↻ Xoay hai tay</b> như xoay vô lăng để rẽ trái hoặc phải</li>
+      <li><b>🖐 Xòe một bàn tay</b> để phanh</li>
+      <li><b>👍 Giơ ngón cái</b> (tay còn lại vẫn nắm) để dùng nitro</li>
+    </ul>
+    <div class="opts">
+      <div class="opt"><span>Độ khó</span>
+        <div class="seg" data-key="difficulty"><button data-v="easy">Dễ</button><button data-v="normal">Thường</button></div>
+      </div>
+      <div class="opt"><span>Góc nhìn</span>
+        <div class="seg" data-key="view"><button data-v="cabin">Buồng lái</button><button data-v="chase">Sau xe</button></div>
+      </div>
+    </div>
+    <p class="hint">Chế độ <b>Dễ</b>: chỉ cần đặt hai tay lên "vô lăng" là xe tự chạy, ít xe hơn, va chạm nhẹ hơn.</p>
+    <div class="buttons">
+      <button id="btnCam">Bật camera và chơi</button>
+      <button id="btnKb" class="ghost">Chơi bằng bàn phím</button>
+    </div>
+    <p id="loadStatus" class="status"></p>
+    <p class="small">Bàn phím: ← → lái · ↑ ga · ↓ phanh · Space nitro · Enter xuất phát · V đổi góc nhìn · M bật/tắt tiếng</p>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
