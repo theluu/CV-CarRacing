@@ -1,7 +1,11 @@
 # Hand Racer
 
-Game đua xe giả 3D chạy trên trình duyệt. Bạn lái xe bằng hai bàn tay trước webcam, nhờ
-[MediaPipe Gesture Recognizer](https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer).
+Game đua xe giả 3D chạy trên trình duyệt. Bạn lái ô tô hoặc xe máy bằng hai bàn tay hoặc bằng khuôn mặt trước webcam, nhờ
+[MediaPipe Gesture Recognizer](https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer) và
+[MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker).
+
+Phần AI là các mô hình mạng nơ-ron của MediaPipe (file `.task`, chạy bằng WebAssembly và WebGL ngay trong trình duyệt).
+Ảnh camera không được gửi đi đâu. Phần còn lại của game là JavaScript thường.
 
 ## Chạy
 
@@ -12,9 +16,33 @@ python3 -m http.server 8000
 
 Mở http://localhost:8000 bằng Chrome hoặc Safari, bấm **Bật camera và chơi**, rồi cho phép truy cập camera.
 Trang phải được mở qua `localhost` (hoặc https). Mở thẳng file `index.html` thì camera không hoạt động.
-Lần đầu chạy cần có mạng để tải MediaPipe và mô hình (khoảng 8 MB) từ CDN.
+Lần đầu chạy cần có mạng để tải MediaPipe và mô hình (khoảng 4–8 MB) từ CDN.
+
+## Garage (màn hình chọn)
+
+| Tùy chọn | Lựa chọn |
+|---|---|
+| Loại xe | Thể thao · F1 (nhanh nhất) · SUV (chịu va chạm tốt) · Xe máy (lách giỏi). Có ảnh xe xoay 3D và chỉ số tốc độ / tăng tốc / bẻ lái |
+| Màu sơn | 9 màu |
+| Địa hình | Núi hoàng hôn · Thành phố đêm (đèn neon, đèn pha) · Sa mạc · Đèo tuyết (tuyết rơi). Mỗi địa hình có đường đua riêng |
+| Số tay đua | 1 (chạy một mình) · 4 · 6 · 8, tính cả bạn |
+| Số vòng | 1 · 2 · 3 · 5 |
+| Độ khó | Dễ · Thường · Khó (đối thủ nhanh hơn, nhiều xe cộ hơn) |
+| Góc nhìn | Buồng lái · Sau xe |
+| Điều khiển bằng camera | Bằng tay · Bằng mặt |
+
+## Trong cuộc đua
+
+- Xuất phát sau cùng trên lưới, có đèn hiệu đỏ → xanh.
+- Bảng xếp hạng trực tiếp, hạng hiện tại, bản đồ nhỏ, tên và thứ hạng trên đầu từng đối thủ.
+- Thông báo khi vượt lên / tụt hạng, biểu ngữ "VÒNG CUỐI".
+- Về đích: bục nhận giải, bảng kết quả, pháo giấy cho top 3, pháo hoa và nhạc chiến thắng khi về nhất.
+- Hiệu ứng: khói lốp khi phanh gấp, bụi khi ra khỏi đường, tia lửa khi va chạm, nitro làm màn hình "lao" tới, viền tối, đèn pha ban đêm.
+- Nút ❚❚ hoặc Esc để tạm dừng: đổi góc nhìn, đua lại, hoặc về garage.
 
 ## Điều khiển
+
+### Bằng tay
 
 | Tay | Tác dụng |
 |---|---|
@@ -23,10 +51,24 @@ Lần đầu chạy cần có mạng để tải MediaPipe và mô hình (khoả
 | Xòe một bàn tay (🖐) | Phanh |
 | Giơ ngón cái (👍), tay kia vẫn nắm | Nitro |
 
+### Bằng mặt
+
+| Mặt | Tác dụng |
+|---|---|
+| Nhìn thẳng, ngậm miệng 1 giây | Xuất phát |
+| Nghiêng đầu sang trái / phải | Lái (góc của đường nối hai khóe mắt) |
+| Camera thấy mặt | Xe tự tăng ga |
+| Há miệng (😮) | Phanh |
+| Nhướn mày (🤨) | Nitro |
+
+### Xe máy
+
+Ở góc nhìn buồng lái, bạn thấy ghi-đông, gương và đồng hồ, còn đường chân trời nghiêng theo xe khi vào cua.
+
 Ở menu có thể chọn **Độ khó** (Dễ: chỉ cần đặt hai tay lên vô lăng là xe tự chạy, ít xe hơn, va chạm nhẹ hơn)
 và **Góc nhìn** (Buồng lái: có vô lăng lớn và găng tay xoay theo tay bạn; Sau xe: nhìn từ phía sau xe).
 
-Bàn phím: V đổi góc nhìn · ← → lái · ↑ ga · ↓ phanh · Space nitro · Enter xuất phát · M bật/tắt tiếng.
+Bàn phím: Esc tạm dừng · V đổi góc nhìn · B đổi loại xe · ← → lái · ↑ ga · ↓ phanh · Space nitro · Enter xuất phát · M bật/tắt tiếng.
 
 ## Tinh chỉnh
 
@@ -36,10 +78,14 @@ Các hằng số ở đầu `game.js`:
 - `STEER_MAX_DEG`: nghiêng đến góc này là đánh lái hết cỡ.
 - `STEER_SMOOTHING`: số lớn thì lái nhạy hơn, số nhỏ thì mượt hơn.
 - `GESTURE_LATCH_MS`: giữ cử chỉ thêm một lúc để không bị chập chờn.
+- `FACE`: góc nghiêng đầu để lái (`deadzone`, `maxDeg`) và ngưỡng há miệng / nhướn mày (`mouth`, `brow`, từ 0 đến 1).
+- `VEHICLES`: độ rộng, gia tốc, tốc độ tối đa và độ nhạy lái của từng loại xe.
+- `DIFFICULTY`: số xe cộ, tốc độ đối thủ (`ai`) và độ khó lái cho mỗi mức.
+- `THEMES` và `LAYOUTS`: màu sắc, cảnh vật và hình dạng đường đua của mỗi địa hình.
 
 ## Hiệu năng
 
-- Nhận diện tay chạy trong Web Worker (`hand-worker.js`), không chặn việc vẽ game.
+- Nhận diện tay và mặt chạy trong Web Worker (`vision-worker.js`), không chặn việc vẽ game.
 - Dòng chữ nhỏ dưới khung camera cho biết: thời gian AI xử lý mỗi khung hình, độ trễ, số khung hình AI xử lý mỗi giây, GPU/CPU, và FPS của game.
 - Nếu GPU gặp lỗi, game tự chuyển sang CPU. Có thể ép dùng CPU bằng cách mở `http://localhost:8000/?ai=cpu`.
 

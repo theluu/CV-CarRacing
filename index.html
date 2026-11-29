@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hand Racer — lái xe bằng hai tay</title>
+<title>Hand Racer — đua xe bằng tay hoặc khuôn mặt</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,6 +12,7 @@
 <div id="hud" class="hidden">
   <div class="hud-top glass">
     <div class="stats">
+      <div class="stat pos"><span class="label">Hạng</span><span id="pos" class="value">1</span></div>
       <div class="stat"><span class="label">Vòng</span><span id="lap" class="value">1/3</span></div>
       <div class="stat"><span class="label">Thời gian</span><span id="time" class="value">0:00.00</span></div>
       <div class="stat"><span class="label">Nhanh nhất</span><span id="best" class="value">--</span></div>
@@ -39,6 +40,9 @@
     </div>
   </div>
 
+  <ol id="board" class="board"></ol>
+  <button id="btnPause" class="hudBtn" title="Tạm dừng (Esc)">❚❚</button>
+  <div id="toast" class="toast"></div>
   <div id="message"></div>
 </div>
 
@@ -57,30 +61,103 @@
 </div>
 
 <div id="menu" class="overlay">
-  <div class="panel">
-    <h1>HAND<span>RACER</span></h1>
-    <p class="sub">Lái xe bằng hai bàn tay qua webcam, dùng MediaPipe Gesture Recognizer</p>
-    <ul class="howto">
-      <li><b>✊ ✊ Nắm hai tay</b> như đang cầm vô lăng để tăng ga</li>
-      <li><b>↻ Xoay hai tay</b> như xoay vô lăng để rẽ trái hoặc phải</li>
-      <li><b>🖐 Xòe một bàn tay</b> để phanh</li>
-      <li><b>👍 Giơ ngón cái</b> (tay còn lại vẫn nắm) để dùng nitro</li>
-    </ul>
-    <div class="opts">
-      <div class="opt"><span>Độ khó</span>
-        <div class="seg" data-key="difficulty"><button data-v="easy">Dễ</button><button data-v="normal">Thường</button></div>
+  <div class="panel garage">
+    <div class="gLeft">
+      <h1>HAND<span>RACER</span></h1>
+      <p class="sub">Đua xe bằng tay hoặc khuôn mặt qua webcam. AI của MediaPipe chạy ngay trong trình duyệt.</p>
+      <div class="showroom">
+        <canvas id="preview"></canvas>
+        <div class="vcard">
+          <div id="vName" class="vname"></div>
+          <div class="sbar"><span>Tốc độ</span><b><i id="stTop"></i></b></div>
+          <div class="sbar"><span>Tăng tốc</span><b><i id="stAcc"></i></b></div>
+          <div class="sbar"><span>Bẻ lái</span><b><i id="stHan"></i></b></div>
+        </div>
       </div>
-      <div class="opt"><span>Góc nhìn</span>
-        <div class="seg" data-key="view"><button data-v="cabin">Buồng lái</button><button data-v="chase">Sau xe</button></div>
-      </div>
+      <ul class="howto hand">
+        <li><b>✊ ✊ Nắm hai tay</b> như cầm vô lăng để tăng ga</li>
+        <li><b>↻ Xoay hai tay</b> như xoay vô lăng để rẽ</li>
+        <li><b>🖐 Xòe một bàn tay</b> để phanh</li>
+        <li><b>👍 Giơ ngón cái</b> (tay kia vẫn nắm) để dùng nitro</li>
+      </ul>
+      <ul class="howto face">
+        <li><b>↻ Nghiêng đầu</b> sang trái hoặc phải để rẽ</li>
+        <li><b>🙂 Xe tự tăng ga</b> khi camera thấy mặt bạn</li>
+        <li><b>😮 Há miệng</b> để phanh</li>
+        <li><b>🤨 Nhướn mày</b> để dùng nitro</li>
+      </ul>
     </div>
-    <p class="hint">Chế độ <b>Dễ</b>: chỉ cần đặt hai tay lên "vô lăng" là xe tự chạy, ít xe hơn, va chạm nhẹ hơn.</p>
+    <div class="gRight">
+      <div class="opt"><span>Loại xe</span>
+        <div class="seg wide" data-key="vehicle"><button data-v="sport">🏎 Thể thao</button><button data-v="f1">🏁 F1</button><button data-v="suv">🚙 SUV</button><button data-v="moto">🏍 Xe máy</button></div>
+      </div>
+      <div class="opt"><span>Màu sơn</span>
+        <div class="swatches" data-key="color">
+          <button data-v="#e63946" title="Đỏ"></button><button data-v="#ff7b00" title="Cam"></button><button data-v="#ffbe0b" title="Vàng"></button><button data-v="#06d6a0" title="Xanh ngọc"></button>
+          <button data-v="#3a86ff" title="Xanh dương"></button><button data-v="#8338ec" title="Tím"></button><button data-v="#ff4fa3" title="Hồng"></button><button data-v="#f1f1f1" title="Trắng"></button><button data-v="#222831" title="Đen"></button>
+        </div>
+      </div>
+      <div class="opt"><span>Địa hình</span>
+        <div class="themes" data-key="theme">
+          <button data-v="sunset"><em>Núi hoàng hôn</em></button><button data-v="city"><em>Thành phố đêm</em></button>
+          <button data-v="desert"><em>Sa mạc</em></button><button data-v="snow"><em>Đèo tuyết</em></button>
+        </div>
+      </div>
+      <div class="optRow">
+        <div class="opt"><span>Số tay đua</span>
+          <div class="seg" data-key="racers"><button data-v="1">1</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></div>
+        </div>
+        <div class="opt"><span>Số vòng</span>
+          <div class="seg" data-key="laps"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+        </div>
+      </div>
+      <div class="optRow">
+        <div class="opt"><span>Độ khó</span>
+          <div class="seg" data-key="difficulty"><button data-v="easy">Dễ</button><button data-v="normal">Thường</button><button data-v="hard">Khó</button></div>
+        </div>
+        <div class="opt"><span>Góc nhìn</span>
+          <div class="seg" data-key="view"><button data-v="cabin">Buồng lái</button><button data-v="chase">Sau xe</button></div>
+        </div>
+      </div>
+      <div class="opt"><span>Điều khiển bằng camera</span>
+        <div class="seg" data-key="control"><button data-v="hand">✋ Bằng tay</button><button data-v="face">🙂 Bằng mặt</button></div>
+      </div>
+      <p class="hint"><b>Dễ</b>: đối thủ chậm hơn, ít xe cộ, va chạm nhẹ. <b>Xe máy</b> lách giỏi, <b>F1</b> nhanh nhất, <b>SUV</b> chịu va chạm tốt.</p>
+      <div class="buttons">
+        <button id="btnCam">Bật camera và đua</button>
+        <button id="btnKb" class="ghost">Đua bằng bàn phím</button>
+      </div>
+      <p id="loadStatus" class="status"></p>
+      <p class="small">Bàn phím: ← → lái · ↑ ga · ↓ phanh · Space nitro · Enter xuất phát · Esc tạm dừng · V góc nhìn · B đổi xe · M tiếng</p>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="panel mini">
+    <h2>Tạm dừng</h2>
+    <div class="opt"><span>Góc nhìn</span>
+      <div class="seg" data-key="view"><button data-v="cabin">Buồng lái</button><button data-v="chase">Sau xe</button></div>
+    </div>
     <div class="buttons">
-      <button id="btnCam">Bật camera và chơi</button>
-      <button id="btnKb" class="ghost">Chơi bằng bàn phím</button>
+      <button id="btnResume">Tiếp tục</button>
+      <button id="btnRestart" class="ghost">Đua lại</button>
+      <button id="btnGarage2" class="ghost">Về garage</button>
     </div>
-    <p id="loadStatus" class="status"></p>
-    <p class="small">Bàn phím: ← → lái · ↑ ga · ↓ phanh · Space nitro · Enter xuất phát · V đổi góc nhìn · M bật/tắt tiếng</p>
+    <p class="small">Esc: tạm dừng / tiếp tục · M: bật/tắt tiếng</p>
+  </div>
+</div>
+
+<div id="results" class="overlay clear hidden">
+  <div class="panel mini results">
+    <div id="resTitle" class="resTitle"></div>
+    <div id="podium" class="podium"></div>
+    <ol id="resList" class="board static"></ol>
+    <div class="buttons">
+      <button id="btnAgain">Đua lại</button>
+      <button id="btnGarage" class="ghost">Về garage</button>
+    </div>
+    <p id="resHint" class="small"></p>
   </div>
 </div>
 
