@@ -1,22 +1,65 @@
-# Hand Racer
+# 🏎️ Hand Racer: đua xe bằng tay hoặc khuôn mặt
 
-Game đua xe giả 3D chạy trên trình duyệt. Bạn lái ô tô hoặc xe máy bằng hai bàn tay hoặc bằng khuôn mặt trước webcam, nhờ
-[MediaPipe Gesture Recognizer](https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer) và
-[MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker).
+Game đua xe giả 3D chạy trên trình duyệt. Bạn lái ô tô hoặc xe máy bằng **hai bàn tay** (như cầm vô lăng) hoặc bằng **khuôn mặt** trước webcam.
 
-Phần AI là các mô hình mạng nơ-ron của MediaPipe (file `.task`, chạy bằng WebAssembly và WebGL ngay trong trình duyệt).
-Ảnh camera không được gửi đi đâu. Phần còn lại của game là JavaScript thường.
+Phần AI dùng hai mô hình của Google, chạy ngay trên máy bạn, ảnh camera không gửi đi đâu:
+- [MediaPipe Gesture Recognizer](https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer) để nhận cử chỉ tay;
+- [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) để đọc khuôn mặt.
 
-## Chạy
+### 👉 [Chơi ngay trên trình duyệt](https://theluu.github.io/CV-CarRacing/)
+
+![Gameplay](docs/screenshots/gameplay.gif)
+
+---
+
+## Ảnh chụp màn hình
+
+**Garage: chọn xe, màu sơn, địa hình, số tay đua, số vòng, độ khó, góc nhìn, cách điều khiển**
+
+![Garage](docs/screenshots/garage.png)
+
+| | |
+|:---:|:---:|
+| ![Núi hoàng hôn](docs/screenshots/race-sunset.png) **Núi hoàng hôn**: xe thể thao, góc nhìn sau xe | ![Thành phố đêm](docs/screenshots/race-city.png) **Thành phố đêm**: F1, góc nhìn buồng lái |
+| ![Sa mạc](docs/screenshots/race-desert.png) **Sa mạc**: xe máy, góc nhìn buồng lái | ![Đèo tuyết](docs/screenshots/race-snow.png) **Đèo tuyết**: SUV, góc nhìn sau xe |
+
+**Về đích: bục nhận giải và bảng kết quả**
+
+![Kết quả](docs/screenshots/results.png)
+
+---
+
+## Cách hoạt động
+
+```mermaid
+flowchart LR
+    A[Webcam] --> W[Web Worker]
+    W -->|Bằng tay| G[Gesture Recognizer<br/>21 điểm mốc mỗi tay<br/>+ tên cử chỉ]
+    W -->|Bằng mặt| F[Face Landmarker<br/>478 điểm mốc<br/>+ 52 blendshape]
+    G --> S[Góc đường nối hai lòng bàn tay → lái<br/>✊ ga · 🖐 phanh · 👍 nitro]
+    F --> T[Góc đường nối hai khóe mắt → lái<br/>há miệng → phanh · nhướn mày → nitro]
+    S --> R[Game đua xe giả 3D]
+    T --> R
+```
+
+- **Mô hình AI**: các mạng nơ-ron học sâu đã huấn luyện sẵn (học có giám sát). Mô hình làm ba việc:
+  1. phát hiện bàn tay hoặc khuôn mặt;
+  2. dự đoán tọa độ các điểm mốc;
+  3. phân loại cử chỉ tay, hoặc chấm điểm biểu cảm khuôn mặt.
+- **Logic điều khiển** là luật viết tay dựa trên các điểm mốc: góc lái, vùng chết, làm mượt, giữ cử chỉ thêm một lúc để không chập chờn.
+- **Đồ họa**: Canvas 2D theo kiểu đua xe giả 3D chiếu phối cảnh từng đoạn đường, không dùng thư viện game.
+
+## Chạy trên máy
 
 ```bash
-cd hand-racer
+git clone https://github.com/theluu/CV-CarRacing.git
+cd CV-CarRacing
 python3 -m http.server 8000
 ```
 
-Mở http://localhost:8000 bằng Chrome hoặc Safari, bấm **Bật camera và chơi**, rồi cho phép truy cập camera.
-Trang phải được mở qua `localhost` (hoặc https). Mở thẳng file `index.html` thì camera không hoạt động.
-Lần đầu chạy cần có mạng để tải MediaPipe và mô hình (khoảng 4–8 MB) từ CDN.
+Mở http://localhost:8000 bằng Chrome hoặc Safari, bấm **Bật camera và đua** rồi cho phép truy cập camera. Không có camera thì bấm **Đua bằng bàn phím**.
+- Trang phải mở qua `localhost` hoặc https. Mở thẳng file `index.html` thì camera không hoạt động.
+- Lần đầu chạy cần có mạng để tải MediaPipe và mô hình (khoảng 4–8 MB) từ CDN.
 
 ## Garage (màn hình chọn)
 
